@@ -30,7 +30,7 @@ def derive_key(secret: str, salt: bytes = None) -> tuple[bytes, bytes]:
             KEY_LENGTH_BYTES,
             salt,
             PBKDF2_ITERATIONS,
-            backend=default_backend,
+            backend=default_backend
         )
         derived_key = kdf.derive(encoded_secret)
         return (derived_key, salt)
@@ -40,7 +40,7 @@ def derive_key(secret: str, salt: bytes = None) -> tuple[bytes, bytes]:
             KEY_LENGTH_BYTES,
             salt,
             PBKDF2_ITERATIONS,
-            backend=default_backend,
+            backend=default_backend
         )
         derived_key = kdf.derive(encoded_secret)
         return (derived_key, salt)
