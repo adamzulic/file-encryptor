@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-"""Core cryptographic functions for encryption and decryption."""
+"""Core cryptographic functions for derivation, encryption and decryption."""
 
 # Imports
 from os import urandom
@@ -19,11 +19,12 @@ SALT_SIZE = 16
 TAG_SIZE = 16
 IV_SIZE = 12
 
+
 # Functions
 def derive_key(secret: str, salt: bytes = None) -> tuple[bytes, bytes]:
     """
     Derives a key and salt from a secret using PBKDF2. Returns (key, salt).
-    
+
     :param secret: The text based secret from which to derive the key.
     :type secret: str
     :param salt: Description
@@ -32,9 +33,7 @@ def derive_key(secret: str, salt: bytes = None) -> tuple[bytes, bytes]:
     :rtype: tuple[bytes, bytes]
     """
 
-    secret_length = len(secret)
-
-    if secret_length < MIN_SECRET_LENGTH:
+    if len(secret) < MIN_SECRET_LENGTH:
         raise ValueError("Secret must be at least 16 characters.")
 
     encoded_secret = secret.encode("utf-8")
@@ -46,25 +45,26 @@ def derive_key(secret: str, salt: bytes = None) -> tuple[bytes, bytes]:
             KEY_LENGTH_BYTES,
             salt,
             PBKDF2_ITERATIONS,
-            backend=default_backend()
+            backend=default_backend(),
         )
         derived_key = kdf.derive(encoded_secret)
         return (derived_key, salt)
-    
+
     kdf = PBKDF2HMAC(
         HASH_ALGORITHM,
         KEY_LENGTH_BYTES,
         salt,
         PBKDF2_ITERATIONS,
-        backend=default_backend()
+        backend=default_backend(),
     )
     derived_key = kdf.derive(encoded_secret)
     return (derived_key, salt)
-    
+
+
 def encrypt_data(plaintext: bytes, secret: str) -> bytes:
     """
     Encrypts data using the AES algorithm under GCM mode using plaintext and a secret.
-    
+
     :param plaintext: Description
     :type plaintext: bytes
     :param secret: Description
@@ -83,5 +83,40 @@ def encrypt_data(plaintext: bytes, secret: str) -> bytes:
 
     return salt + iv + ciphertext + tag
 
+
 def decrypt_data(ciphertext: bytes, secret: str) -> bytes:
-    pass
+    """
+    Decrypts data using the AES algorithm under GCM mode using ciphertext and a secret.
+
+    :param ciphertext: The bundled encrypted data including the salt, IV, ciphertext and tag.
+    :type ciphertext: bytes
+    :param secret: The text secret used for derivation.
+    :type secret: str
+    :return: The original decrypted plaintext bytes.
+    :rtype: bytes
+    """
+    
+    try:
+        if len(ciphertext) < SALT_SIZE + IV_SIZE + TAG_SIZE:
+            raise ValueError("Encrypted data too short or corrupted.")
+
+        # Slicing the ciphertext into the salt, iv, encrypted data and auth tag.
+        salt = ciphertext[:SALT_SIZE]
+        iv = ciphertext[SALT_SIZE : SALT_SIZE + IV_SIZE]
+        encrypted_data = ciphertext[SALT_SIZE + IV_SIZE : -TAG_SIZE]
+        tag = ciphertext[-TAG_SIZE:]
+
+        # Derive key from the secret and the sliced salt, discard the returned salt as it is identical.
+        key, _ = derive_key(secret, salt)
+
+        # Create the cipher instance
+        cipher = Cipher(algorithms.AES(key), modes.GCM(iv), backend=default_backend())
+        decryptor = cipher.decryptor()
+
+        # Mismatched secret will fail in tag verification below.
+        plaintext = decryptor.update(encrypted_data) + decryptor.finalize_with_tag(tag)
+
+        return plaintext
+    
+    except:
+        raise ValueError("Tampered data or incorrect secret. See log for details.")
