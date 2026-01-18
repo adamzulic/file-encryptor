@@ -9,6 +9,7 @@ from cryptography.hazmat.primitives.hashes import SHA256
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.backends import default_backend
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+import logging
 
 # Constant definitions
 PBKDF2_ITERATIONS = 1000000
@@ -34,7 +35,7 @@ def derive_key(secret: str, salt: bytes = None) -> tuple[bytes, bytes]:
     """
 
     if len(secret) < MIN_SECRET_LENGTH:
-        raise ValueError("Secret must be at least 16 characters.")
+        raise ValueError(f"Secret must be at least {MIN_SECRET_LENGTH} characters.")
 
     encoded_secret = secret.encode("utf-8")
 
@@ -119,4 +120,5 @@ def decrypt_data(ciphertext: bytes, secret: str) -> bytes:
         return plaintext
     
     except:
+        logging.warning("...")
         raise ValueError("Tampered data or incorrect secret. See log for details.")
