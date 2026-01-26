@@ -6,8 +6,8 @@ Parser creation for CLI functionality and main dispatcher.
 """
 
 from argparse import ArgumentParser
-from cli import generate_secret, encrypt_file, decrypt_file
-from core import MIN_SECRET_LENGTH
+from file_encryptor.cli import generate_secret, encrypt_file, decrypt_file
+from file_encryptor.core import MIN_SECRET_LENGTH
 from sys import exit
 
 try:

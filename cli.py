@@ -6,7 +6,7 @@ Docstring for file_encryptor.cli
 """
 
 from pyperclip import copy, PyperclipException
-from core import encrypt_data, decrypt_data, MIN_SECRET_LENGTH
+from file_encryptor.core import encrypt_data, decrypt_data, MIN_SECRET_LENGTH
 from secrets import token_hex
 from getpass import getpass
 from os import path as os_path
