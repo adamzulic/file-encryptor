@@ -110,7 +110,7 @@ def encrypt_file(path: str, verbose: bool = False) -> None:
     :type verbose: bool
     """
 
-    if not os_path.exists(path):
+    if not os_path.exists(path) or not os_path.isfile():
         raise FileNotFoundError(
             f"File at '{path}' not found or not a file. Check if it's a file and try again."
         )
